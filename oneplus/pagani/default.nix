@@ -31,6 +31,17 @@ in
         part of this profile.
       '';
     };
+
+    initrdFirmwarePaths = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = import ./initrd-firmware-paths.nix;
+      description = ''
+        Firmware paths (relative to `hardware.firmware`'s `lib/firmware`)
+        copied into the initrd.  The pagani kernel has built-in ADSP and
+        WCN7860/ath12k drivers, so their firmware must be available before
+        switch-root.  Only applied when `firmwarePackages` is non-empty.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -43,5 +54,9 @@ in
     );
 
     hardware.firmware = lib.mkAfter cfg.firmwarePackages;
+
+    boot.initrd.extraFirmwarePaths = lib.mkIf (
+      cfg.firmwarePackages != [ ]
+    ) cfg.initrdFirmwarePaths;
   };
 }
