@@ -24,6 +24,7 @@ let
 
   llvm = pkgs.llvmPackages_21;
   lld = lib.getExe' llvm.lld "ld.lld";
+  hostLld = lib.getExe' llvm.bintools "ld.lld";
   clang = lib.getExe llvm.clang;
   clangxx = "${llvm.clang}/bin/clang++";
   llvmAr = lib.getExe' llvm.llvm "llvm-ar";
@@ -61,7 +62,7 @@ in
     "HOSTCC=${clang}"
     "HOSTCXX=${clangxx}"
     "HOSTAR=${llvmAr}"
-    "HOSTLD=${lld}"
+    "HOSTLD=${hostLld}"
   ];
 
   extraMeta = {
@@ -69,5 +70,7 @@ in
     maintainers = [ ];
   };
 }).overrideAttrs (old: {
-  nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ llvm.lld ];
+  # llvm.bintools provides the Nix-wrapped ld.lld (adds rpaths to host tools
+  # such as certs/extract-cert); keep raw lld only for the target LD below.
+  nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ llvm.bintools ];
 })
