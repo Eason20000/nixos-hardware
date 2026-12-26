@@ -13,7 +13,11 @@ The profile provides:
 - the pinned `linux-pagani` kernel package built with LLVM/clang 21;
 - host platform defaults (`aarch64-linux`);
 - a `hardware.pagani.firmwarePackages` hook for stock firmware packages kept
-  outside the repository.
+  outside the repository;
+- `hardware.pagani.initrdFirmwarePaths` (default: the 68 stock ADSP and
+  WCN7860/ath12k files) wired into `boot.initrd.extraFirmwarePaths` when
+  `firmwarePackages` is non-empty, so built-in drivers can load firmware before
+  switch-root.
 
 It intentionally does not provide a NixOS bootloader, storage layout, LUKS
 configuration, hostname, secrets, or userspace service policy; those belong
