@@ -12,9 +12,12 @@ let
   version = "7.3.7";
   rev = "f30a764cf4b01476d0f89a6286055dc2b76366bb";
 
-  src = pkgs.fetchFromGitHub {
-    owner = "Eason20000";
-    repo = "linux-perpetua";
+  # Use fetchgit rather than fetchFromGitHub: the hash below is the NAR hash
+  # of the exact git tree at this commit (verified against the frozen M4
+  # source extraction).  GitHub's generated tarball produced a different
+  # unpacked hash on the builder, so pin the git checkout directly.
+  src = pkgs.fetchgit {
+    url = "https://github.com/Eason20000/linux-perpetua.git";
     inherit rev;
     hash = "sha256-73kGUgv46xV4LWh5Jj60R8CJDih+MUqG47mJzfv5p5A=";
   };
