@@ -21,8 +21,19 @@ let
     inherit rev;
     hash = "sha256-73kGUgv46xV4LWh5Jj60R8CJDih+MUqG47mJzfv5p5A=";
   };
+
+  llvm = pkgs.llvmPackages_21;
+  lld = lib.getExe' llvm.lld "ld.lld";
+  clang = lib.getExe llvm.clang;
+  clangxx = "${llvm.clang}/bin/clang++";
+  llvmAr = lib.getExe' llvm.llvm "llvm-ar";
+  llvmNm = lib.getExe' llvm.llvm "llvm-nm";
+  llvmStrip = lib.getExe' llvm.llvm "llvm-strip";
+  llvmObjcopy = lib.getExe' llvm.llvm "llvm-objcopy";
+  llvmObjdump = lib.getExe' llvm.llvm "llvm-objdump";
+  llvmReadelf = lib.getExe' llvm.llvm "llvm-readelf";
 in
-pkgs.linuxManualConfig {
+(pkgs.linuxManualConfig {
   pname = "linux-pagani";
   inherit version src;
   modDirVersion = version;
@@ -32,11 +43,31 @@ pkgs.linuxManualConfig {
   configfile = ./kernel.config;
 
   # linux-perpetua is built with LLVM/clang (no GCC-specific config).
-  stdenv = pkgs.llvmPackages_21.stdenv;
-  extraMakeFlags = [ "LLVM=1" ];
+  # nixpkgs' kernel common-flags.nix passes explicit CC/LD/HOSTCC/... make
+  # command-line variables that override the kernel Makefile's LLVM=1
+  # defaults; append the expected LLVM 21 tools last so they win.  Keep
+  # target CC from nixpkgs (unwrapped clang) and add lld to PATH for
+  # LLVM=1's -fuse-ld=lld host links.
+  stdenv = llvm.stdenv;
+  extraMakeFlags = [
+    "LLVM=1"
+    "LD=${lld}"
+    "AR=${llvmAr}"
+    "NM=${llvmNm}"
+    "STRIP=${llvmStrip}"
+    "OBJCOPY=${llvmObjcopy}"
+    "OBJDUMP=${llvmObjdump}"
+    "READELF=${llvmReadelf}"
+    "HOSTCC=${clang}"
+    "HOSTCXX=${clangxx}"
+    "HOSTAR=${llvmAr}"
+    "HOSTLD=${lld}"
+  ];
 
   extraMeta = {
     platforms = lib.platforms.aarch64;
     maintainers = [ ];
   };
-}
+}).overrideAttrs (old: {
+  nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ llvm.lld ];
+})
