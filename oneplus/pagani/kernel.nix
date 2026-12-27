@@ -46,6 +46,12 @@ pkgs.linuxManualConfig {
   # alongside this profile; regenerate it when bumping `rev`.
   configfile = ./kernel.config;
 
+  # linuxManualConfig defaults `features` to {} in nixpkgs (unlike generic
+  # kernels), so advertise the EFI stub feature needed by NixOS systemd-boot.
+  features = {
+    efiBootStub = true;
+  };
+
   # linux-perpetua is built with LLVM/clang (no GCC-specific config).
   # nixpkgs' kernel common-flags.nix passes explicit CC/LD/HOSTCC/... make
   # command-line variables that override the kernel Makefile's LLVM=1
