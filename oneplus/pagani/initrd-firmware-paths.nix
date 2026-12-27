@@ -72,4 +72,8 @@
   "qcom/sm8750/oneplus/pagani/adsps.jsn"
   "qcom/sm8750/oneplus/pagani/adspua.jsn"
   "qcom/sm8750/oneplus/pagani/battmgr.jsn"
+  "qcom/gen80000_sqe.fw"
+  "qcom/gen80000_gmu.bin"
+  "qcom/gen80000_aqe.fw"
+  "qcom/sm8750/oneplus/pagani/gen80000_zap.mbn"
 ]
