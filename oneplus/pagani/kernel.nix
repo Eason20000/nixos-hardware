@@ -5,21 +5,21 @@
 }:
 
 let
-  # Frozen pagani kernel from Eason20000/linux-perpetua branch pagani/v7.3
-  # (tag pagani-v7.3-m4-clean).  Keep this in sync with
+  # Pagani kernel from Eason20000/linux-perpetua branch pagani/v7.3, rebased
+  # onto upstream perpetua/v7.3 (Linux 7.3.10).  Keep this in sync with
   # pagani-flake/mainline/versions.lock; this profile intentionally pins an
   # exact commit because the fork carries device support not yet upstream.
-  version = "7.3.7";
-  rev = "f30a764cf4b01476d0f89a6286055dc2b76366bb";
+  version = "7.3.10";
+  rev = "780abff5c31853354fc0ec368af7548022702c99";
 
   # Use fetchgit rather than fetchFromGitHub: the hash below is the NAR hash
-  # of the exact git tree at this commit (verified against the frozen M4
-  # source extraction).  GitHub's generated tarball produced a different
-  # unpacked hash on the builder, so pin the git checkout directly.
+  # of the exact git tree at this commit (verified against the source
+  # extraction).  GitHub's generated tarball produced a different unpacked
+  # hash on the builder, so pin the git checkout directly.
   src = pkgs.fetchgit {
     url = "https://github.com/Eason20000/linux-perpetua.git";
     inherit rev;
-    hash = "sha256-73kGUgv46xV4LWh5Jj60R8CJDih+MUqG47mJzfv5p5A=";
+    hash = "sha256-V67a1msvGK7iqNUc1g9P3Z4qTJpSmwzsGHXlPZxnPOc=";
   };
 
   # LLVM tools run on the build platform; clang/lld/llvm-ar are cross-capable
