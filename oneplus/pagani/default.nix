@@ -44,6 +44,18 @@ in
         switch-root.  Only applied when `firmwarePackages` is non-empty.
       '';
     };
+
+    cellularInitrdFirmwarePaths = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = import ./cellular-initrd-firmware-paths.nix;
+      description = ''
+        Extra initrd firmware paths needed when the cellular kernel/DTS
+        (built-in IPA driver) and a firmware archive containing ipa_fws are
+        used.  Append these to `hardware.pagani.initrdFirmwarePaths` in the
+        host once the cellular firmware archive is supplied; they are not
+        applied by default because the current stock archive lacks them.
+      '';
+    };
   };
 
   config = lib.mkIf cfg.enable {
@@ -73,8 +85,6 @@ in
     # not enable NetworkManager's implicit default.
     hardware.wirelessRegulatoryDatabase = lib.mkDefault true;
 
-    boot.initrd.extraFirmwarePaths = lib.mkIf (
-      cfg.firmwarePackages != [ ]
-    ) cfg.initrdFirmwarePaths;
+    boot.initrd.extraFirmwarePaths = lib.mkIf (cfg.firmwarePackages != [ ]) cfg.initrdFirmwarePaths;
   };
 }

@@ -35,8 +35,19 @@ The profile provides:
     WirePlumber rules (`topologyLine = "sd1" | "sd0"`);
   - `audio.adsprpcd.enable`: builds the open-source Qualcomm FastRPC audio
     listener, installs its ADSP-only udev rule/group and the read-only stock
-    DSP partition mount service.
+    DSP partition mount service;
+  - `cellular.enable`: builds Phonewave's pinned `qrtr`, `rmtfs`,
+    `tqftpserv` and `qmi-tools`, and defines safe opt-in `rmtfs`,
+    `tqftpserv` and `pagani-modem-start` services.  `rmtfs` only reads the
+    user-supplied `cellular.efsDirectory` copy (`-r -o`), and the start script
+    refuses to stop/unbind MPSS.  `cellular.modem.enable` opts into starting
+    the modem at boot; `cellular.modemManager.enable` additionally enables
+    ModemManager after it.
   These options default to disabled and have not been verified on hardware.
+- `hardware.pagani.cellularInitrdFirmwarePaths`: `ipa_fws` initrd paths for
+  when the cellular kernel enablement and a matching firmware archive are
+  used; append them to `initrdFirmwarePaths` in the host, or build a separate
+  cellular firmware archive first.
 
 It intentionally does not provide a NixOS bootloader (including the
 systemd-boot/ESP wiring that consumes `hardware.deviceTree.name`), storage

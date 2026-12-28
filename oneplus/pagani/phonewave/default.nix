@@ -27,6 +27,8 @@ let
   };
 in
 {
+  imports = [ ./cellular.nix ];
+
   options.hardware.pagani.phonewave = {
     source = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
