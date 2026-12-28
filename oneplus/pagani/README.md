@@ -12,6 +12,15 @@ The profile provides:
 
 - the pinned `linux-pagani` kernel package built with LLVM/clang 21;
 - host platform defaults (`aarch64-linux`);
+- platform defaults that the host may override:
+  - `hardware.deviceTree.enable = true` and
+    `hardware.deviceTree.name = "qcom/sm8750-oneplus-pagani.dtb"`;
+  - `boot.kernelParams = [ "mem_sleep_default=s2idle" ]`, because the
+    `domain_ss3` deep-suspend state cannot be woken by RTC or the power
+    button;
+  - `boot.initrd.includeDefaultModules = false` and
+    `boot.initrd.allowMissingModules = true`, because the pagani kernel has
+    no generic SATA/AHCI/NVMe drivers;
 - a `hardware.pagani.firmwarePackages` hook for stock firmware packages kept
   outside the repository;
 - `hardware.pagani.initrdFirmwarePaths` (default: the 72 stock ADSP,
@@ -19,6 +28,7 @@ The profile provides:
   `boot.initrd.extraFirmwarePaths` when `firmwarePackages` is non-empty, so
   built-in drivers can load firmware before switch-root.
 
-It intentionally does not provide a NixOS bootloader, storage layout, LUKS
-configuration, hostname, secrets, or userspace service policy; those belong
-in the consuming host configuration.
+It intentionally does not provide a NixOS bootloader (including the
+systemd-boot/ESP wiring that consumes `hardware.deviceTree.name`), storage
+layout, LUKS/LVM configuration, hostname, secrets, console parameters, or
+userspace service policy; those belong in the consuming host configuration.

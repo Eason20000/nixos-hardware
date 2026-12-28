@@ -47,6 +47,18 @@ in
   config = lib.mkIf cfg.enable {
     nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
 
+    hardware.deviceTree.enable = lib.mkDefault true;
+    hardware.deviceTree.name = lib.mkDefault "qcom/sm8750-oneplus-pagani.dtb";
+
+    # domain_ss3 deep suspend cannot be woken by RTC or the power button on
+    # pagani, so default to s2idle.
+    boot.kernelParams = [ "mem_sleep_default=s2idle" ];
+
+    # The pagani kernel has no generic SATA/AHCI/NVMe drivers; do not pull the
+    # generic desktop module defaults into initrd.
+    boot.initrd.includeDefaultModules = lib.mkDefault false;
+    boot.initrd.allowMissingModules = lib.mkDefault true;
+
     boot.kernelPackages = lib.mkDefault (
       pkgs.linuxPackagesFor (
         if cfg.kernelPackage != null then cfg.kernelPackage else pkgs.callPackage ./kernel.nix { }
