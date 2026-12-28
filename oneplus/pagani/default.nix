@@ -9,6 +9,8 @@ let
   cfg = config.hardware.pagani;
 in
 {
+  imports = [ ./phonewave ];
+
   options.hardware.pagani = {
     enable = lib.mkEnableOption "OnePlus 13T (pagani) mainline Linux hardware support";
 

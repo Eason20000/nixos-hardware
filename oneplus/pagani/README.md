@@ -26,7 +26,17 @@ The profile provides:
 - `hardware.pagani.initrdFirmwarePaths` (default: the 72 stock ADSP,
   WCN7860/ath12k and Adreno 830 GPU files) wired into
   `boot.initrd.extraFirmwarePaths` when `firmwarePackages` is non-empty, so
-  built-in drivers can load firmware before switch-root.
+  built-in drivers can load firmware before switch-root;
+- opt-in, offline-only Phonewave audio packaging under
+  `hardware.pagani.phonewave`:
+  - `source`: pinned Phonewave source tree containing `devices/pagani/` and
+    `services/audio/` + `services/dsp/` (no firmware or private files);
+  - `audio.enable`: installs the AudioReach topology, ALSA UCM2 and
+    WirePlumber rules (`topologyLine = "sd1" | "sd0"`);
+  - `audio.adsprpcd.enable`: builds the open-source Qualcomm FastRPC audio
+    listener, installs its ADSP-only udev rule/group and the read-only stock
+    DSP partition mount service.
+  These options default to disabled and have not been verified on hardware.
 
 It intentionally does not provide a NixOS bootloader (including the
 systemd-boot/ESP wiring that consumes `hardware.deviceTree.name`), storage
