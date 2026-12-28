@@ -4,6 +4,10 @@
 # where /lib/firmware lives.  Blobs themselves stay outside the repository and
 # are supplied through hardware.pagani.firmwarePackages.
 [
+  # cfg80211 requests the wireless regulatory database early (ath12k is
+  # built-in); copy it into the initrd too, not only stage2 /lib/firmware.
+  "regulatory.db"
+  "regulatory.db.p7s"
   "ath12k/WCN7860/hw2.0/amss.bin"
   "ath12k/WCN7860/hw2.0/aux_ucode.bin"
   "ath12k/WCN7860/hw2.0/board.bin"

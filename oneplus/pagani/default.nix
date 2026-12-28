@@ -67,6 +67,10 @@ in
 
     hardware.firmware = lib.mkAfter cfg.firmwarePackages;
 
+    # Keep the wireless regulatory database available even when a host does
+    # not enable NetworkManager's implicit default.
+    hardware.wirelessRegulatoryDatabase = lib.mkDefault true;
+
     boot.initrd.extraFirmwarePaths = lib.mkIf (
       cfg.firmwarePackages != [ ]
     ) cfg.initrdFirmwarePaths;
