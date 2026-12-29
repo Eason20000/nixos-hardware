@@ -1,0 +1,14 @@
+{
+  "name": "OnePlus 13T",
+  "x-res": 1216,
+  "y-res": 2640,
+  "border-radius": 154,
+  "width": 68,
+  "height": 146,
+  "cutouts": [
+    {
+      "name": "notch",
+      "path": "M 569,0 L 569,135 L 647,135 L 647,0 Z"
+    }
+  ]
+}

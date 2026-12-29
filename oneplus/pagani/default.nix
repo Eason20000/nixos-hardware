@@ -59,6 +59,25 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    # Phosh's layout manager reads display cutouts from gmobile's built-in
+    # gresource.  Add the pagani panel entry so the top bar avoids the
+    # centre punch-hole and rounded corners.
+    nixpkgs.overlays = [
+      (final: prev: {
+        gmobile = prev.gmobile.overrideAttrs (old: {
+          postPatch = (old.postPatch or "") + ''
+            install -Dm644 ${./gmobile/oneplus-pagani.json} \
+              data/devices/display-panels/oneplus,pagani.json
+            substituteInPlace data/gmobile.gresources.xml \
+              --replace-fail \
+              '    <file preprocess="json-stripblanks">devices/display-panels/oneplus,fajita.json</file>' \
+              '    <file preprocess="json-stripblanks">devices/display-panels/oneplus,fajita.json</file>
+            <file preprocess="json-stripblanks">devices/display-panels/oneplus,pagani.json</file>'
+          '';
+        });
+      })
+    ];
+
     nixpkgs.hostPlatform = lib.mkDefault "aarch64-linux";
 
     hardware.deviceTree.enable = lib.mkDefault true;

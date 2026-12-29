@@ -47,7 +47,10 @@ The profile provides:
 - `hardware.pagani.cellularInitrdFirmwarePaths`: `ipa_fws` initrd paths for
   when the cellular kernel enablement and a matching firmware archive are
   used; append them to `initrdFirmwarePaths` in the host, or build a separate
-  cellular firmware archive first.
+  cellular firmware archive first;
+- a `gmobile` overlay providing the `oneplus,pagani` display-panel cutout
+  and rounded-corner metadata so Phosh can keep its top bar clear of the
+  centre camera punch-hole.
 
 It intentionally does not provide a NixOS bootloader (including the
 systemd-boot/ESP wiring that consumes `hardware.deviceTree.name`), storage
