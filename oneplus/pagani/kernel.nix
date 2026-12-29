@@ -10,7 +10,7 @@ let
   # pagani-flake/mainline/versions.lock; this profile intentionally pins an
   # exact commit because the fork carries device support not yet upstream.
   version = "7.3.10";
-  rev = "4eea080a0f22cf94253626625d2753838f1c33d3";
+  rev = "2db0d86ccfabc25a664fee4dfa75a0d98d231760";
 
   # Use fetchgit rather than fetchFromGitHub: the hash below is the NAR hash
   # of the exact git tree at this commit (verified against the source
@@ -19,7 +19,7 @@ let
   src = pkgs.fetchgit {
     url = "https://github.com/Eason20000/linux-perpetua.git";
     inherit rev;
-    hash = "sha256-ekIFcbR1r32KQC9aSgvUekp2wHDIMZf78vLaiyKQCEo=";
+    hash = "sha256-4t6hqW2YC0f25WeR71PiVoT/k5/P4vrB5arNDotNYNI=";
   };
 
   # LLVM tools run on the build platform; clang/lld/llvm-ar are cross-capable
