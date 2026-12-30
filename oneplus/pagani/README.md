@@ -37,7 +37,8 @@ The profile provides:
     listener, installs its ADSP-only udev rule/group and the read-only stock
     DSP partition mount service;
   - `cellular.enable`: builds Phonewave's pinned `qrtr`, `rmtfs`,
-    `tqftpserv` and `qmi-tools`, and defines safe opt-in `rmtfs`,
+    `tqftpserv` and `qmi-tools`, installs the read-only
+    `pagani-cellular-efs-copy` helper, and defines safe opt-in `rmtfs`,
     `tqftpserv` and `pagani-modem-start` services.  `rmtfs` only reads the
     user-supplied `cellular.efsDirectory` copy (`-r -o`), and the start script
     refuses to stop/unbind MPSS.  `cellular.modem.enable` opts into starting

@@ -13,6 +13,42 @@ let
     source = phonewave.source;
   };
 
+  efsCopy = pkgs.writeShellScriptBin "pagani-cellular-efs-copy" ''
+    set -eu
+    export PATH=${lib.makeBinPath [ pkgs.coreutils ]}:$PATH
+    dest="''${1:-${cfg.efsDirectory}}"
+    stanvbk="''${2:-oplusstanvbk_b}"
+    umask 077
+
+    if [ "$(id -u)" != 0 ]; then
+      echo "pagani-cellular-efs-copy: run as root" >&2
+      exit 1
+    fi
+    install -d -m 0700 "$dest"
+
+    copy_one() {
+      name=$1
+      part=$2
+      src="/dev/disk/by-partlabel/$part"
+      if [ ! -b "$src" ]; then
+        echo "pagani-cellular-efs-copy: missing block device $src" >&2
+        return 1
+      fi
+      tmp="$dest/.$name.tmp"
+      dd if="$src" of="$tmp" bs=4M status=none
+      chmod 0600 "$tmp"
+      mv -f "$tmp" "$dest/$name"
+      printf '%s  %s\n' "$(sha256sum "$dest/$name" | cut -d' ' -f1)" "$name"
+    }
+
+    copy_one modem_fs1 modemst1
+    copy_one modem_fs2 modemst2
+    copy_one modem_fsc fsc
+    copy_one modem_fsg fsg
+    copy_one oem_dycnvbk oplusdycnvbk
+    copy_one oem_stanvbk "$stanvbk"
+  '';
+
   modemStart = pkgs.writeShellScript "pagani-modem-start" ''
     set -eu
 
@@ -99,7 +135,8 @@ in
       default = false;
       description = ''
         Build and install Phonewave's qrtr, rmtfs, tqftpserv and qmi-tools
-        packages and define the pagani cellular services.  Nothing starts
+        packages, the read-only `pagani-cellular-efs-copy` helper and define
+        the pagani cellular services.  Nothing starts
         unless `cellular.modem.enable` or a manual unit start asks for it.
         The rmtfs service only reads a user-supplied EFS copy directory and
         never opens real modem/NV/fsg/persist partitions.
@@ -161,6 +198,7 @@ in
 
     (lib.mkIf (cfg.enable && phonewave.source != null) {
       environment.systemPackages = [
+        efsCopy
         linuxMsm.qrtr
         linuxMsm.rmtfs
         linuxMsm.tqftpserv
