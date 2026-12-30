@@ -6,12 +6,13 @@
 
 let
   # Pagani kernel from Eason20000/linux-perpetua (pagani/v7.3 plus
-  # wip/pagani-bt for Bluetooth bring-up), rebased onto upstream perpetua/v7.3
+  # wip/pagani-bt-cellular for Bluetooth and modem bring-up), rebased onto
+  # upstream perpetua/v7.3
   # (Linux 7.3.10).  Keep this in sync with pagani-flake/mainline/versions.lock;
   # this profile intentionally pins an exact commit because the fork carries
   # device support not yet upstream.
   version = "7.3.10";
-  rev = "65711772609d28ff059e926cc9167c24ac254e2d";
+  rev = "20ae4632f8a80347dd8e8fcad9a93ecb97d79616";
 
   # Use fetchgit rather than fetchFromGitHub: the hash below is the NAR hash
   # of the exact git tree at this commit (verified against the source
@@ -20,7 +21,7 @@ let
   src = pkgs.fetchgit {
     url = "https://github.com/Eason20000/linux-perpetua.git";
     inherit rev;
-    hash = "sha256-kbMA1grUdIlzLsffNDbh3FEn3eJXbFbeOf3vEMUKFC8=";
+    hash = "sha256-Cd/odrRaTT0ziOAzPqMx+iijDcaDnJzj/kqqvAIfjQs=";
   };
 
   # LLVM tools run on the build platform; clang/lld/llvm-ar are cross-capable
