@@ -7,7 +7,7 @@
 
 let
   phonewave = config.hardware.pagani.phonewave;
-  cfg = phonewave.cellular;
+  efsDirectory = "/var/lib/pagani-cellular/modem-efs";
   linuxMsm = import ./linux-msm.nix {
     inherit lib pkgs;
     source = phonewave.source;
@@ -16,7 +16,7 @@ let
   efsCopy = pkgs.writeShellScriptBin "pagani-cellular-efs-copy" ''
     set -eu
     export PATH=${lib.makeBinPath [ pkgs.coreutils ]}:$PATH
-    dest="''${1:-${cfg.efsDirectory}}"
+    dest="''${1:-${efsDirectory}}"
     stanvbk="''${2:-oplusstanvbk_b}"
     umask 077
 
@@ -129,159 +129,84 @@ let
   '';
 in
 {
-  options.hardware.pagani.phonewave.cellular = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Build and install Phonewave's qrtr, rmtfs, tqftpserv and qmi-tools
-        packages, the read-only `pagani-cellular-efs-copy` helper and define
-        the pagani cellular services.  Nothing starts
-        unless `cellular.modem.enable` or a manual unit start asks for it.
-        The rmtfs service only reads a user-supplied EFS copy directory and
-        never opens real modem/NV/fsg/persist partitions.
-      '';
+  config = lib.mkIf (phonewave.source != null) {
+    # NetworkManager enables ModemManager via mkDefault when the desktop
+    # profile is active.  Keep the modem manager off during cellular bring-up,
+    # while still letting a host override this default.
+    networking.modemmanager.enable = lib.mkOverride 900 false;
+
+    environment.systemPackages = [
+      efsCopy
+      linuxMsm.qrtr
+      linuxMsm.rmtfs
+      linuxMsm.tqftpserv
+      linuxMsm.qmi-tools
+      pkgs.libqmi
+      pkgs.modemmanager
+    ];
+
+    systemd.services.rmtfs = {
+      description = "Qualcomm modem file system service (read-only EFS copy)";
+      unitConfig = {
+        ConditionPathExists = "/dev/qcom_rmtfs_mem1";
+        ConditionDirectoryNotEmpty = efsDirectory;
+      };
+      serviceConfig = {
+        Type = "exec";
+        ExecStart = "${linuxMsm.rmtfs}/bin/rmtfs -r -o ${efsDirectory} -v";
+        PrivateDevices = true;
+        DevicePolicy = "closed";
+        DeviceAllow = [ "/dev/qcom_rmtfs_mem1 rw" ];
+        BindPaths = [ "/dev/qcom_rmtfs_mem1" ];
+        ProtectSystem = "strict";
+        ProtectHome = true;
+        NoNewPrivileges = true;
+        ProtectKernelTunables = true;
+        ProtectKernelModules = true;
+        PrivateTmp = true;
+      };
     };
 
-    efsDirectory = lib.mkOption {
-      type = lib.types.str;
-      default = "/var/lib/pagani-cellular/modem-efs";
-      description = ''
-        Directory holding the read-only EFS copies named modem_fs1,
-        modem_fs2, modem_fsc, modem_fsg, oem_dycnvbk and oem_stanvbk for
-        `rmtfs -r -o`.  The directory is not created or populated by this
-        module and must not live in the Nix store.
-      '';
+    systemd.services.tqftpserv = {
+      description = "Qualcomm modem TFTP file server over QRTR";
+      serviceConfig = {
+        Type = "exec";
+        ExecStart = "${linuxMsm.tqftpserv}/bin/tqftpserv";
+        StateDirectory = "tqftpserv";
+        PrivateDevices = true;
+        DevicePolicy = "closed";
+        ProtectSystem = "strict";
+        ProtectHome = true;
+        NoNewPrivileges = true;
+        ProtectKernelTunables = true;
+        PrivateTmp = true;
+      };
     };
 
-    modem.enable = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Start rmtfs, tqftpserv and then the MPSS modem at boot through
-        `pagani-modem-start.service`.  MPSS crashes stay stopped; the script
-        never writes stop/unbind to the modem remoteproc.
-      '';
-    };
-
-    modemManager.enable = lib.mkOption {
-      type = lib.types.bool;
-      default = false;
-      description = ''
-        Enable ModemManager after the pagani modem start service.  Requires
-        `cellular.modem.enable`; NetworkManager/APN configuration remains a
-        host decision.
-      '';
+    # Defined for manual start after rmtfs/tqftpserv are ready; never
+    # automatically starts at boot during bring-up.
+    systemd.services.pagani-modem-start = {
+      description = "Start the pagani MPSS modem after rmtfs/tqftpserv";
+      path = [
+        pkgs.coreutils
+        pkgs.gawk
+        pkgs.systemd
+        linuxMsm.qrtr
+      ];
+      requires = [
+        "rmtfs.service"
+        "tqftpserv.service"
+      ];
+      after = [
+        "rmtfs.service"
+        "tqftpserv.service"
+      ];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+        ExecStart = "${modemStart}";
+        TimeoutStartSec = 90;
+      };
     };
   };
-
-  config = lib.mkMerge [
-    {
-      assertions = lib.mkIf (cfg.enable || cfg.modemManager.enable) [
-        {
-          assertion = phonewave.source != null;
-          message = ''
-            hardware.pagani.phonewave.cellular requires
-            hardware.pagani.phonewave.source to point at a Phonewave source
-            tree containing services/modem/.
-          '';
-        }
-        {
-          assertion = !cfg.modemManager.enable || cfg.modem.enable;
-          message = ''
-            hardware.pagani.phonewave.cellular.modemManager.enable requires
-            hardware.pagani.phonewave.cellular.modem.enable.
-          '';
-        }
-      ];
-    }
-
-    (lib.mkIf (cfg.enable && phonewave.source != null) {
-      # NetworkManager enables ModemManager via mkDefault when the desktop
-      # profile is active.  Keep the modem manager off until explicitly
-      # enabled here, while still letting a host override this default.
-      networking.modemmanager.enable = lib.mkOverride 900 cfg.modemManager.enable;
-
-      environment.systemPackages = [
-        efsCopy
-        linuxMsm.qrtr
-        linuxMsm.rmtfs
-        linuxMsm.tqftpserv
-        linuxMsm.qmi-tools
-      ];
-
-      systemd.services.rmtfs = {
-        description = "Qualcomm modem file system service (read-only EFS copy)";
-        unitConfig = {
-          ConditionPathExists = "/dev/qcom_rmtfs_mem1";
-          ConditionDirectoryNotEmpty = cfg.efsDirectory;
-        };
-        serviceConfig = {
-          Type = "exec";
-          ExecStart = "${linuxMsm.rmtfs}/bin/rmtfs -r -o ${cfg.efsDirectory} -v";
-          PrivateDevices = true;
-          DevicePolicy = "closed";
-          DeviceAllow = [ "/dev/qcom_rmtfs_mem1 rw" ];
-          BindPaths = [ "/dev/qcom_rmtfs_mem1" ];
-          ProtectSystem = "strict";
-          ProtectHome = true;
-          NoNewPrivileges = true;
-          ProtectKernelTunables = true;
-          ProtectKernelModules = true;
-          PrivateTmp = true;
-        };
-      };
-
-      systemd.services.tqftpserv = {
-        description = "Qualcomm modem TFTP file server over QRTR";
-        serviceConfig = {
-          Type = "exec";
-          ExecStart = "${linuxMsm.tqftpserv}/bin/tqftpserv";
-          StateDirectory = "tqftpserv";
-          PrivateDevices = true;
-          DevicePolicy = "closed";
-          ProtectSystem = "strict";
-          ProtectHome = true;
-          NoNewPrivileges = true;
-          ProtectKernelTunables = true;
-          PrivateTmp = true;
-        };
-      };
-
-      systemd.services.pagani-modem-start = {
-        description = "Start the pagani MPSS modem after rmtfs/tqftpserv";
-        path = [
-          pkgs.coreutils
-          pkgs.gawk
-          pkgs.systemd
-          linuxMsm.qrtr
-        ];
-        requires = [
-          "rmtfs.service"
-          "tqftpserv.service"
-        ];
-        after = [
-          "rmtfs.service"
-          "tqftpserv.service"
-        ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          ExecStart = "${modemStart}";
-          TimeoutStartSec = 90;
-        };
-      };
-    })
-
-    (lib.mkIf (cfg.enable && phonewave.source != null && cfg.modem.enable) {
-      systemd.services.pagani-modem-start.wantedBy = [ "multi-user.target" ];
-    })
-
-    (lib.mkIf (cfg.enable && phonewave.source != null && cfg.modemManager.enable) {
-      systemd.services.ModemManager = {
-        wants = [ "pagani-modem-start.service" ];
-        after = [ "pagani-modem-start.service" ];
-      };
-    })
-  ];
 }

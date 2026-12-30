@@ -1,8 +1,8 @@
 # Relative to ${config.hardware.firmware}/lib/firmware.  These are the stock
 # OnePlus 13T (pagani) 2.400 blobs loaded by built-in drivers (ADSP remoteproc,
-# WCN7860/ath12k) during early boot, so they must be present in the initrd
+# WCN7860/ath12k, IPA) during early boot, so they must be present in the initrd
 # where /lib/firmware lives.  Blobs themselves stay outside the repository and
-# are supplied through hardware.pagani.firmwarePackages.
+# are supplied through the profile's local firmware derivation.
 [
   # cfg80211 requests the wireless regulatory database early (ath12k is
   # built-in); copy it into the initrd too, not only stage2 /lib/firmware.
@@ -80,4 +80,11 @@
   "qcom/gen80000_gmu.bin"
   "qcom/gen80000_aqe.fw"
   "qcom/sm8750/oneplus/pagani/gen80000_zap.mbn"
+  # IPA probes before rootfs and requests ipa_fws.mdt on the first boot.
+  "qcom/sm8750/oneplus/pagani/ipa_fws.mdt"
+  "qcom/sm8750/oneplus/pagani/ipa_fws.b00"
+  "qcom/sm8750/oneplus/pagani/ipa_fws.b01"
+  "qcom/sm8750/oneplus/pagani/ipa_fws.b02"
+  "qcom/sm8750/oneplus/pagani/ipa_fws.b03"
+  "qcom/sm8750/oneplus/pagani/ipa_fws.b04"
 ]

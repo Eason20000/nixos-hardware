@@ -1,10 +1,16 @@
 {
   description = "nixos-hardware";
 
-  inputs.nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
+  inputs = {
+    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
+    phonewave = {
+      url = "github:denialwm/phonewave/eef82d6baebd0c01214ad00b3b9549d96155c269";
+      flake = false;
+    };
+  };
 
   outputs =
-    { self, nixpkgs, ... }:
+    { self, nixpkgs, ... }@inputs:
     let
       # Import private inputs (for development)
       privateInputs =
@@ -412,7 +418,10 @@
           omen-15-en1007sa = import ./omen/15-en1007sa;
           omen-15-en0002np = import ./omen/15-en0002np;
           onenetbook-4 = import ./onenetbook/4;
-          oneplus-pagani = import ./oneplus/pagani;
+          oneplus-pagani = {
+            imports = [ ./oneplus/pagani ];
+            hardware.pagani.phonewave.source = inputs.phonewave;
+          };
           olimex-teres_i = import ./olimex/teres_i;
           pcengines-apu = import ./pcengines/apu;
           pine64-pinebook-pro = import ./pine64/pinebook-pro;

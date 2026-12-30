@@ -13,9 +13,27 @@
         "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz"
       }
     },
+    "phonewave": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798469733,
+        "narHash": "sha256-DnNSJ89u7/tEi3GhOwYZQ/d87wM/6q///O/ujIqMqjY=",
+        "owner": "denialwm",
+        "repo": "phonewave",
+        "rev": "eef82d6baebd0c01214ad00b3b9549d96155c269",
+        "type": "github"
+      },
+      "original": {
+        "owner": "denialwm",
+        "repo": "phonewave",
+        "rev": "eef82d6baebd0c01214ad00b3b9549d96155c269",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "phonewave": "phonewave"
       }
     }
   },
