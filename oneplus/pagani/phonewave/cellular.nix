@@ -197,6 +197,11 @@ in
     }
 
     (lib.mkIf (cfg.enable && phonewave.source != null) {
+      # NetworkManager enables ModemManager via mkDefault when the desktop
+      # profile is active.  Keep the modem manager off until explicitly
+      # enabled here, while still letting a host override this default.
+      networking.modemmanager.enable = lib.mkOverride 900 cfg.modemManager.enable;
+
       environment.systemPackages = [
         efsCopy
         linuxMsm.qrtr
@@ -273,7 +278,6 @@ in
     })
 
     (lib.mkIf (cfg.enable && phonewave.source != null && cfg.modemManager.enable) {
-      networking.modemmanager.enable = true;
       systemd.services.ModemManager = {
         wants = [ "pagani-modem-start.service" ];
         after = [ "pagani-modem-start.service" ];
