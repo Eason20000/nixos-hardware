@@ -205,11 +205,8 @@ in
       StateDirectoryMode = "0700";
       RuntimeDirectory = "tqftpserv";
       RuntimeDirectoryMode = "0755";
-      ReadWritePaths = [
-        "/run/tqftpserv"
-        "/var/lib/tqftpserv"
-      ];
-      ProtectSystem = "strict";
+      # Keep the mount namespace shared so a read-only fsg mount remains
+      # visible to tqftpserv.service.
       ProtectHome = true;
       NoNewPrivileges = true;
       ProtectKernelTunables = true;
