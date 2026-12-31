@@ -35,6 +35,12 @@ let
     [ -n "$rw" ] && mount --bind -o ro "$rw" "$d"
   '';
   calibrationScript = pkgs.writeShellScript "pagani-tfadsp-calibration-run" ''
+    # Stock falls back to the topology's nominal resistance when the
+    # factory file is absent (as on this phone), so that is not a failure.
+    if [ ! -f /run/pagani-persist/media/tfa_cali.bin ]; then
+      echo "no factory tfa_cali.bin on persist: the topology's Re25 stays"
+      exit 0
+    fi
     for _ in $(seq 1 30); do
       [ -e /proc/asound/card0/id ] && break
       sleep 1
