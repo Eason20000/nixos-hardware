@@ -92,6 +92,35 @@ let
     pathsToLink = [ "/share/alsa/ucm2" ];
   };
 
+  tfadspCalibration = pkgs.stdenv.mkDerivation {
+    pname = "pagani-tfadsp-calibration";
+    version = "unstable-20261231";
+
+    src = source;
+    buildInputs = [ pkgs.alsa-lib ];
+
+    buildPhase = ''
+      runHook preBuild
+      make -C services/audio/tfadsp-calibration
+      runHook postBuild
+    '';
+
+    installPhase = ''
+      runHook preInstall
+      install -Dm755 services/audio/tfadsp-calibration/tfadsp-calibration \
+        "$out/bin/tfadsp-calibration"
+      install -Dm644 services/audio/tfadsp-calibration/LICENSE \
+        "$out/share/licenses/tfadsp-calibration/LICENSE"
+      runHook postInstall
+    '';
+
+    meta = {
+      description = "OnePlus 13T (pagani) factory speaker resistance calibration for TFA DSP";
+      license = lib.licenses.mit;
+      platforms = lib.platforms.linux;
+    };
+  };
+
   wireplumber = pkgs.stdenvNoCC.mkDerivation {
     pname = "pagani-audio-wireplumber";
     version = "unstable-20261229";
@@ -117,6 +146,7 @@ in
 {
   inherit
     topology
+    tfadspCalibration
     ucm
     patched-ucm
     wireplumber
