@@ -133,7 +133,7 @@ in
       before = [ "hexagonrpcd@adsp.service" ];
       path = [
         pkgs.coreutils
-        pkgs.device-mapper
+        pkgs.lvm2
         pkgs.util-linux
       ];
       serviceConfig = {
