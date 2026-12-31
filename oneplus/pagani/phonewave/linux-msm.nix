@@ -119,6 +119,10 @@ let
     installPhase = ''
       runHook preInstall
       install -Dm755 tqftpserv -t "$out/bin"
+      install -Dm755 ${source}/services/modem/linux-msm/tqftpserv-stock \
+        "$out/libexec/tqftpserv-stock"
+      substituteInPlace "$out/libexec/tqftpserv-stock" \
+        --replace-fail '#!/bin/sh' "#!${pkgs.runtimeShell}"
       install -Dm644 LICENSE "$out/share/licenses/tqftpserv/LICENSE"
       runHook postInstall
     '';

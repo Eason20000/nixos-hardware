@@ -189,12 +189,43 @@ in
     };
   };
 
+  systemd.services.tqftpserv-stock = {
+    description = "Lay out persist/fsg files for the Qualcomm modem TFTP server";
+    before = [ "tqftpserv.service" ];
+    path = [
+      pkgs.coreutils
+      pkgs.gnused
+      pkgs.util-linux
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${linuxMsm.tqftpserv}/libexec/tqftpserv-stock /run/tqftpserv/fsg /var/lib/tqftpserv";
+      StateDirectory = "tqftpserv";
+      StateDirectoryMode = "0700";
+      RuntimeDirectory = "tqftpserv";
+      RuntimeDirectoryMode = "0755";
+      ReadWritePaths = [
+        "/run/tqftpserv"
+        "/var/lib/tqftpserv"
+      ];
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      NoNewPrivileges = true;
+      ProtectKernelTunables = true;
+      PrivateTmp = true;
+    };
+  };
+
   systemd.services.tqftpserv = {
     description = "Qualcomm modem TFTP file server over QRTR";
+    wants = [ "tqftpserv-stock.service" ];
+    after = [ "tqftpserv-stock.service" ];
     serviceConfig = {
       Type = "exec";
       ExecStart = "${linuxMsm.tqftpserv}/bin/tqftpserv";
       StateDirectory = "tqftpserv";
+      StateDirectoryMode = "0700";
       PrivateDevices = true;
       DevicePolicy = "closed";
       ProtectSystem = "strict";
