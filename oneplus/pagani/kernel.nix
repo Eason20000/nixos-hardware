@@ -8,9 +8,8 @@ let
   # Pagani kernel from Eason20000/linux-perpetua (pagani/v7.3 plus
   # wip/pagani-bt-cellular for Bluetooth and modem bring-up), rebased onto
   # upstream perpetua/v7.3
-  # (Linux 7.3.10).  Keep this in sync with pagani-flake/mainline/versions.lock;
-  # this profile intentionally pins an exact commit because the fork carries
-  # device support not yet upstream.
+  # (Linux 7.3.10).  This profile intentionally pins an exact commit because
+  # the fork carries device support not yet upstream.
   version = "7.3.10";
   rev = "0c02b266f5b1f462286e69375a234a5f4628b484";
 
