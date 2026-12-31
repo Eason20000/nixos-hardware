@@ -57,6 +57,9 @@ let
       install -Dm644 \
         services/audio/ucm/ucm2/conf.d/sm8750/OnePlus-Pagani.conf \
         "$out/share/alsa/ucm2/conf.d/sm8750/OnePlus-Pagani.conf"
+      install -Dm644 \
+        services/audio/ucm/ucm2/conf.d/sm8750/OnePlus-Pagani.conf \
+        "$out/share/alsa/ucm2/conf.d/sm8750/OnePlus-13s-pagani-24875.conf"
       runHook postInstall
     '';
 
