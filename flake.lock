@@ -16,17 +16,17 @@
     "phonewave": {
       "flake": false,
       "locked": {
-        "lastModified": 1798469733,
-        "narHash": "sha256-DnNSJ89u7/tEi3GhOwYZQ/d87wM/6q///O/ujIqMqjY=",
-        "owner": "denialwm",
+        "lastModified": 1798683077,
+        "narHash": "sha256-PiA+la4XO+zqQpX6sKZhfzGekq1aGRMdST8xfaG/ikQ=",
+        "owner": "Eason20000",
         "repo": "phonewave",
-        "rev": "eef82d6baebd0c01214ad00b3b9549d96155c269",
+        "rev": "6a954a6f4b9957da0b55b72e3c18138f66da263f",
         "type": "github"
       },
       "original": {
-        "owner": "denialwm",
+        "owner": "Eason20000",
         "repo": "phonewave",
-        "rev": "eef82d6baebd0c01214ad00b3b9549d96155c269",
+        "rev": "6a954a6f4b9957da0b55b72e3c18138f66da263f",
         "type": "github"
       }
     },

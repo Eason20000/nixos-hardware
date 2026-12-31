@@ -4,7 +4,7 @@
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
     phonewave = {
-      url = "github:denialwm/phonewave/eef82d6baebd0c01214ad00b3b9549d96155c269";
+      url = "github:Eason20000/phonewave/6a954a6f4b9957da0b55b72e3c18138f66da263f";
       flake = false;
     };
   };

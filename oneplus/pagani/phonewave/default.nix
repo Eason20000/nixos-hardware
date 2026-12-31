@@ -49,6 +49,12 @@ in
         verified on hardware yet.
       '';
     };
+
+    cellular = {
+      enable = lib.mkEnableOption "pagani cellular modem services";
+
+      probe.enable = lib.mkEnableOption "cellular bring-up diagnostics (qmi-tools, libqmi, ModemManager)";
+    };
   };
 
   config = lib.mkMerge [
