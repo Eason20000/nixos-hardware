@@ -11,7 +11,7 @@ let
   # (Linux 7.3.10).  This profile intentionally pins an exact commit because
   # the fork carries device support not yet upstream.
   version = "7.3.10";
-  rev = "fd0202a38f9a88d953e16fd9cf14cca53977a5d8";
+  rev = "408d84e245c68839b5a6bf96a0e7bd16ad9bf288";
 
   # Use fetchgit rather than fetchFromGitHub: the hash below is the NAR hash
   # of the exact git tree at this commit (verified against the source
@@ -20,7 +20,7 @@ let
   src = pkgs.fetchgit {
     url = "https://github.com/Eason20000/linux-perpetua.git";
     inherit rev;
-    hash = "sha256-yW4XI73sKMcml5qUIItEVCtSOPxaNIulg2HD1CedjzY=";
+    hash = "sha256-AyA3TwixBqArf3hViHncaiT88pAQzLKgOBh/LCLw0UI=";
   };
 
   # LLVM tools run on the build platform; clang/lld/llvm-ar are cross-capable
