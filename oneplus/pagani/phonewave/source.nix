@@ -8,6 +8,6 @@ let
 in
 fetchPkgs.fetchgit {
   url = "https://github.com/Eason20000/phonewave.git";
-  rev = "6d87000c91531eb4897b5f7beeb7ce55443c4f94";
-  hash = "sha256-Bmb+AW0DaDezfQXtESla81re+G1yJj58abqGgFuS/D4=";
+  rev = "a512f02ca6df9d0cf8e9cff57b47c813c7129c05";
+  hash = "sha256-I54vKVObr0aMYy7nK6W4JDz8MAXNOEIt92IXQDL8IjE=";
 }
