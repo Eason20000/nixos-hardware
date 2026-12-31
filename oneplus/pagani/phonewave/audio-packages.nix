@@ -2,6 +2,7 @@
   lib,
   pkgs,
   source,
+  acdb,
   topologyLine ? "sd1",
 }:
 
@@ -10,17 +11,29 @@ let
 
   topology = pkgs.stdenvNoCC.mkDerivation {
     pname = "pagani-audio-topology";
-    version = "unstable-20261229";
+    version = "unstable-20261231";
 
     src = source;
     nativeBuildInputs = [
       pkgs.gnum4
       pkgs.alsa-utils
+      pkgs.python3
     ];
 
     buildPhase = ''
       runHook preBuild
-      m4 ${sdLineArg}-I services/audio/topology \
+      python3 services/audio/voicegen/acdbcal.py ${acdb} TFADSP_RX_CFG \
+        0xB0000002 0x4079 0xEF000000=0 > acdb-cal.m4
+      python3 services/audio/voicegen/acdbcal.py ${acdb} TFADSP_POST_CFG \
+        0xB0000002 0x4418 0xEF000000=0 >> acdb-cal.m4
+      python3 services/audio/voicegen/acdbcal.py ${acdb} TFADSP_TX_CFG \
+        0xB00000D5 0x444C >> acdb-cal.m4
+      python3 services/audio/voicegen/acdbcal.py ${acdb} TFADSP_SENSE_CFG \
+        0xB00000D5 0x431D >> acdb-cal.m4
+      python3 services/audio/voicegen/acdbcal.py ${acdb} TFADSP_SAL_CFG \
+        0xB0000002 0x4012 --omit=0x08001016 >> acdb-cal.m4
+      test "$(grep -c '^define' acdb-cal.m4)" -eq 5
+      m4 ${sdLineArg}-I services/audio/topology acdb-cal.m4 \
         devices/pagani/audio/topology/OnePlus-Pagani.m4 \
         > OnePlus-Pagani-tplg.conf
       alsatplg -c OnePlus-Pagani-tplg.conf -o OnePlus-Pagani-tplg.bin

@@ -6,8 +6,10 @@
 
 let
   source = import ./source.nix { inherit pkgs; };
+  audioData = import ../audio-data.nix { inherit pkgs; };
   phonewaveAudio = import ./audio-packages.nix {
     inherit lib pkgs source;
+    acdb = audioData.acdb;
   };
   fastrpcAudio = import ./fastrpc.nix {
     inherit lib pkgs source;
@@ -26,7 +28,10 @@ in
   systemd.services = lib.genAttrs [ "pipewire" "wireplumber" "pulseaudio" ] (_: {
     environment = alsaEnv;
   }) // {
-    adsprpcd_audiopd.wantedBy = [ "multi-user.target" ];
+    adsprpcd_audiopd = {
+      wantedBy = [ "multi-user.target" ];
+      environment.ADSP_LIBRARY_PATH = "${audioData.tfadspLibs}/lib/dsp/adsp;/run/dsp/adsp";
+    };
     fastrpc-dsp-partition.path = [
       pkgs.coreutils
       pkgs.util-linux
