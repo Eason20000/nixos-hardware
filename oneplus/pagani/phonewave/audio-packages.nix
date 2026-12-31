@@ -28,7 +28,9 @@ let
         0xB0000002 0x4418 0xEF000000=0 >> acdb-cal.m4
       python3 services/audio/voicegen/acdbcal.py ${acdb} TFADSP_TX_CFG \
         0xB00000D5 0x444C >> acdb-cal.m4
-      test "$(grep -c '^define' acdb-cal.m4)" -eq 3
+      python3 services/audio/voicegen/acdbcal.py ${acdb} TFADSP_SENSE_CFG \
+        0xB00000D5 0x431D >> acdb-cal.m4
+      test "$(grep -c '^define' acdb-cal.m4)" -eq 4
       m4 ${sdLineArg}-I services/audio/topology acdb-cal.m4 \
         devices/pagani/audio/topology/OnePlus-Pagani.m4 \
         > OnePlus-Pagani-tplg.conf
