@@ -44,12 +44,6 @@ let
       "--buildtype=release"
     ];
 
-    buildPhase = ''
-      runHook preBuild
-      meson compile -C build hexagonrpcd sscregistrygen
-      runHook postBuild
-    '';
-
     installPhase = ''
       runHook preInstall
       install -Dm755 build/hexagonrpcd/hexagonrpcd -t "$out/bin"
