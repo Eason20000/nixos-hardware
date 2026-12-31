@@ -143,6 +143,13 @@ in
 
   networking.modemmanager.enable = lib.mkOverride 900 false;
 
+  # dmail sets the cellular link's DNS servers through systemd-resolved.
+  # NetworkManager hands Wi-Fi DNS to resolved; Tailscale uses resolved's
+  # D-Bus manager when it is present.
+  services.resolved.enable = true;
+  networking.resolvconf.enable = false;
+  networking.networkmanager.dns = "systemd-resolved";
+
   environment.systemPackages = [
     efsCopy
     linuxMsm.qrtr
