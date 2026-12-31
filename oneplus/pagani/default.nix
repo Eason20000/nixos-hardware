@@ -14,7 +14,7 @@ let
   };
 
   kernelPackage = crossPkgs.callPackage ./kernel.nix { };
-  firmwarePackage = import ./firmware.nix { inherit pkgs; };
+  firmwarePackages = import ./firmware.nix { inherit pkgs; };
 in
 {
   imports = [ ./phonewave ];
@@ -54,7 +54,7 @@ in
 
   boot.kernelPackages = lib.mkDefault (pkgs.linuxPackagesFor kernelPackage);
 
-  hardware.firmware = [ firmwarePackage ];
+  hardware.firmware = firmwarePackages;
 
   # Keep the wireless regulatory database available even when a host does
   # not enable NetworkManager's implicit default.

@@ -15,15 +15,38 @@ let
         nix-store --add-fixed sha256 /path/to/pagani-firmware-2.400-bt-cellular-20261230.tar.zst
     '';
   };
+
+  # Stock odm/firmware/tfa98xx.cnt (5699 bytes) with the TFA9873 board
+  # settings for the two speakers. Blob stays outside git; add it with:
+  #   nix-store --add-fixed sha256 /path/to/odm/firmware/tfa98xx.cnt
+  # (sha256 flat: 8574cf32ad2f21d7f036b2cd349f03b626187e78d55e52f49bb7ccd2ec770a4e)
+  tfaContainerFile = pkgs.requireFile {
+    name = "tfa98xx.cnt";
+    sha256 = "0khafznd5k5pkgs54pnmg1z1h9mn0fgk9kdj6vqdf89gmlrcyx45";
+    message = ''
+      Missing local OnePlus 13T (pagani) stock TFA98xx container.
+      Add the verified file to the Nix store with:
+        nix-store --add-fixed sha256 /path/to/odm/firmware/tfa98xx.cnt
+    '';
+  };
+
+  stockFirmware = pkgs.runCommand "pagani-firmware-2.400-stock"
+    {
+      nativeBuildInputs = [
+        pkgs.gnutar
+        pkgs.zstd
+      ];
+    }
+    ''
+      mkdir -p $out/lib/firmware
+      tar --zstd -xf ${firmwareArchive} -C $out/lib/firmware
+    '';
+
+  tfaContainer = pkgs.runCommand "pagani-tfa98xx-container" { } ''
+    install -Dm644 ${tfaContainerFile} $out/lib/firmware/tfa98xx.cnt
+  '';
 in
-pkgs.runCommand "pagani-firmware-2.400-stock"
-  {
-    nativeBuildInputs = [
-      pkgs.gnutar
-      pkgs.zstd
-    ];
-  }
-  ''
-    mkdir -p $out/lib/firmware
-    tar --zstd -xf ${firmwareArchive} -C $out/lib/firmware
-  ''
+[
+  stockFirmware
+  tfaContainer
+]
