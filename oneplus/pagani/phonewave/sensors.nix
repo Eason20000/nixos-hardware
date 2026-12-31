@@ -54,7 +54,7 @@ let
       substituteInPlace "$out/lib/hexagonrpcd/stock-sensors" \
         --replace-fail '#!/usr/bin/env python3' "#!${pkgs.python3}/bin/python3"
       install -Dm755 tools/sscregistrygen "$out/lib/hexagonrpcd/sscregistrygen"
-      install -Dm644 COPYING "$out/share/licenses/hexagonrpcd/COPYING"
+      install -Dm644 ../COPYING "$out/share/licenses/hexagonrpcd/COPYING"
       runHook postInstall
     '';
 
