@@ -46,14 +46,14 @@ let
 
     installPhase = ''
       runHook preInstall
-      install -Dm755 build/hexagonrpcd/hexagonrpcd -t "$out/bin"
-      install -Dm755 build/libhexagonrpc/libhexagonrpc.so.0.5 "$out/lib/libhexagonrpc.so.0.5"
+      install -Dm755 hexagonrpcd/hexagonrpcd -t "$out/bin"
+      install -Dm755 libhexagonrpc/libhexagonrpc.so.0.5 "$out/lib/libhexagonrpc.so.0.5"
       ln -s libhexagonrpc.so.0.5 "$out/lib/libhexagonrpc.so.0"
       ln -s libhexagonrpc.so.0.5 "$out/lib/libhexagonrpc.so"
       install -Dm755 ${sensorsSrcs}/hexagonrpcd/stock-sensors "$out/lib/hexagonrpcd/stock-sensors"
       substituteInPlace "$out/lib/hexagonrpcd/stock-sensors" \
         --replace-fail '#!/usr/bin/env python3' "#!${pkgs.python3}/bin/python3"
-      install -Dm755 build/tools/sscregistrygen "$out/lib/hexagonrpcd/sscregistrygen"
+      install -Dm755 tools/sscregistrygen "$out/lib/hexagonrpcd/sscregistrygen"
       install -Dm644 COPYING "$out/share/licenses/hexagonrpcd/COPYING"
       runHook postInstall
     '';
