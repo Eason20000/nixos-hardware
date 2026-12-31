@@ -17,6 +17,13 @@ pkgs.rustPlatform.buildRustPackage {
 
   buildInputs = [ pkgs.sqlite ];
 
+  postPatch = ''
+    substituteInPlace src/apn.rs \
+      --replace-fail \
+        '"/usr/share/mobile-broadband-provider-info/serviceproviders.xml"' \
+        '"${pkgs.mobile-broadband-provider-info}/share/mobile-broadband-provider-info/serviceproviders.xml"'
+  '';
+
   postInstall = ''
     install -Dm644 ${src}/LICENSE "$out/share/licenses/dmail/LICENSE"
     install -Dm644 ${src}/packaging/org.dmail.conf \
