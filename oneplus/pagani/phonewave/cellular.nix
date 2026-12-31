@@ -230,13 +230,11 @@ in
     (lib.mkIf (phonewave.source != null && cellular.enable) {
       users.groups.dmail = { };
 
-      environment.etc = {
-        "dmail/device.toml" = {
-          source = "${phonewave.source}/devices/pagani/boot/tail/dmail/device.toml";
-          mode = "0644";
-        };
-        "dbus-1/system.d/org.dmail.conf".source =
-          "${phonewave.source}/services/modem/dmail/packaging/org.dmail.conf";
+      services.dbus.packages = [ dmail ];
+
+      environment.etc."dmail/device.toml" = {
+        source = "${phonewave.source}/devices/pagani/boot/tail/dmail/device.toml";
+        mode = "0644";
       };
 
       systemd.services.dmail = {

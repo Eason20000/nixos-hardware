@@ -19,6 +19,8 @@ pkgs.rustPlatform.buildRustPackage {
 
   postInstall = ''
     install -Dm644 ${src}/LICENSE "$out/share/licenses/dmail/LICENSE"
+    install -Dm644 ${src}/packaging/org.dmail.conf \
+      "$out/share/dbus-1/system.d/org.dmail.conf"
   '';
 
   meta = {
