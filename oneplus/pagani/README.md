@@ -35,17 +35,23 @@ Importing `nixosModules.oneplus-pagani` applies the profile; there is no
     `pagani-modem-start` → `dmail` service chain.  `rmtfs` only reads the
     user-supplied EFS copy (`-r -o`), the start script refuses to stop/unbind
     MPSS, and `ModemManager` is disabled and rejected by assertion;
+- Phonewave audio integration from the pinned Phonewave source:
+  - AudioReach topology `qcom/sm8750/OnePlus-Pagani-tplg.bin`, ALSA UCM2
+    (`ALSA_CONFIG_UCM2`), WirePlumber card rules, and the FastRPC ADSP audio
+    listener (`adsprpcd audiopd`) with its read-only stock DSP partition
+    mount;
 - a `gmobile` overlay providing the `oneplus,pagani` display-panel cutout
   and rounded-corner metadata so Phosh can keep its top bar clear of the
   centre camera punch-hole.
 
 Importing the profile enables the complete supported hardware set; there are
-no per-capability `hardware.pagani.*` or debug/probe options.  Audio and
-sensors drafts remain in the Phonewave device branch until verified.
+no per-capability `hardware.pagani.*` or debug/probe options. Sensors drafts
+remain in the Phonewave device branch until verified.
 
 It intentionally does not provide a NixOS bootloader (including the
 systemd-boot/ESP wiring that consumes `hardware.deviceTree.name`), storage
 layout, LUKS/LVM configuration, hostname, secrets, console parameters, or
 userspace service policy; those belong in the consuming host configuration.
 The host only needs to add the private firmware archive to its Nix store and
-provide host persistence for `/var/lib/pagani-cellular` and `/var/lib/dmail`.
+provide host persistence for `/var/lib/pagani-cellular`, `/var/lib/dmail`,
+and `/var/lib/tqftpserv`.

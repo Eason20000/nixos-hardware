@@ -1,3 +1,6 @@
 {
-  imports = [ ./cellular.nix ];
+  imports = [
+    ./cellular.nix
+    ./audio.nix
+  ];
 }
