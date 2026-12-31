@@ -6,16 +6,13 @@
 }:
 
 let
-  phonewave = config.hardware.pagani.phonewave;
-  cellular = phonewave.cellular;
+  source = import ./source.nix { inherit pkgs; };
   efsDirectory = "/var/lib/pagani-cellular/modem-efs";
   linuxMsm = import ./linux-msm.nix {
-    inherit lib pkgs;
-    source = phonewave.source;
+    inherit lib pkgs source;
   };
   dmail = import ./dmail.nix {
-    inherit lib pkgs;
-    source = phonewave.source;
+    inherit lib pkgs source;
   };
 
   efsCopy = pkgs.writeShellScriptBin "pagani-cellular-efs-copy" ''
@@ -134,151 +131,137 @@ let
   '';
 in
 {
-  config = lib.mkMerge [
-    (lib.mkIf (phonewave.source != null && cellular.enable) {
-      assertions = [
-        {
-          assertion = !config.networking.modemmanager.enable;
-          message = ''
-            hardware.pagani.phonewave.cellular.enable conflicts with
-            networking.modemmanager.enable = true; only one modem owner is allowed.
-          '';
-        }
-      ];
-
-      networking.modemmanager.enable = lib.mkOverride 900 false;
-
-      environment.systemPackages =
-        [
-          efsCopy
-          linuxMsm.qrtr
-          linuxMsm.rmtfs
-          linuxMsm.tqftpserv
-          dmail
-        ]
-        ++ lib.optionals cellular.probe.enable [
-          linuxMsm.qmi-tools
-          pkgs.libqmi
-          pkgs.modemmanager
-        ];
-
-      systemd.services.rmtfs = {
-        description = "Qualcomm modem file system service (read-only EFS copy)";
-        unitConfig = {
-          ConditionPathExists = "/dev/qcom_rmtfs_mem1";
-          ConditionDirectoryNotEmpty = efsDirectory;
-        };
-        serviceConfig = {
-          Type = "exec";
-          ExecStart = "${linuxMsm.rmtfs}/bin/rmtfs -r -o ${efsDirectory}";
-          PrivateDevices = true;
-          DevicePolicy = "closed";
-          DeviceAllow = [ "/dev/qcom_rmtfs_mem1 rw" ];
-          BindPaths = [ "/dev/qcom_rmtfs_mem1" ];
-          ProtectSystem = "strict";
-          ProtectHome = true;
-          NoNewPrivileges = true;
-          ProtectKernelTunables = true;
-          ProtectKernelModules = true;
-          PrivateTmp = true;
-        };
-      };
-
-      systemd.services.tqftpserv = {
-        description = "Qualcomm modem TFTP file server over QRTR";
-        serviceConfig = {
-          Type = "exec";
-          ExecStart = "${linuxMsm.tqftpserv}/bin/tqftpserv";
-          StateDirectory = "tqftpserv";
-          PrivateDevices = true;
-          DevicePolicy = "closed";
-          ProtectSystem = "strict";
-          ProtectHome = true;
-          NoNewPrivileges = true;
-          ProtectKernelTunables = true;
-          PrivateTmp = true;
-        };
-      };
-
-      # Defined for manual start after rmtfs/tqftpserv are ready; never
-      # automatically starts at boot during bring-up.
-      systemd.services.pagani-modem-start = {
-        description = "Start the pagani MPSS modem after rmtfs/tqftpserv";
-        path = [
-          pkgs.coreutils
-          pkgs.gawk
-          pkgs.systemd
-          linuxMsm.qrtr
-        ];
-        requires = [
-          "rmtfs.service"
-          "tqftpserv.service"
-        ];
-        after = [
-          "rmtfs.service"
-          "tqftpserv.service"
-        ];
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          ExecStart = "${modemStart}";
-          TimeoutStartSec = 90;
-        };
-      };
-    })
-
-    (lib.mkIf (phonewave.source != null && cellular.enable) {
-      users.groups.dmail = { };
-
-      services.dbus.packages = [ dmail ];
-
-      environment.etc."dmail/device.toml" = {
-        source = "${phonewave.source}/devices/pagani/boot/tail/dmail/device.toml";
-        mode = "0644";
-      };
-
-      systemd.services.dmail = {
-        description = "Phonewave dmail modem service (pagani)";
-        wantedBy = [ "multi-user.target" ];
-        wants = [ "pagani-modem-start.service" ];
-        requires = [ "pagani-modem-start.service" ];
-        after = [
-          "dbus.service"
-          "pagani-modem-start.service"
-        ];
-        conflicts = [ "ModemManager.service" ];
-        path = [ pkgs.curl ];
-        serviceConfig = {
-          Type = "exec";
-          ExecStart = "${dmail}/bin/dmail";
-          ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
-          Restart = "on-failure";
-          RestartSec = 2;
-          TimeoutStopSec = 15;
-          StateDirectory = "dmail";
-          StateDirectoryMode = "0700";
-          RuntimeDirectory = "dmail";
-          RuntimeDirectoryMode = "0755";
-          RuntimeDirectoryPreserve = "yes";
-          NoNewPrivileges = true;
-          ProtectSystem = "strict";
-          ProtectHome = true;
-          ProtectControlGroups = true;
-          CapabilityBoundingSet = "~CAP_SYS_MODULE";
-          SystemCallFilter = [ "~@module" ];
-          ProtectKernelLogs = true;
-          RestrictAddressFamilies = [
-            "AF_UNIX"
-            "AF_NETLINK"
-            "AF_QIPCRTR"
-            "AF_INET"
-            "AF_INET6"
-          ];
-          RestrictSUIDSGID = true;
-          LockPersonality = true;
-          UMask = "0077";
-        };
-      };
-    })
+  assertions = [
+    {
+      assertion = !config.networking.modemmanager.enable;
+      message = ''
+        The OnePlus 13T (pagani) profile owns the modem through dmail and
+        conflicts with networking.modemmanager.enable = true.
+      '';
+    }
   ];
+
+  networking.modemmanager.enable = lib.mkOverride 900 false;
+
+  environment.systemPackages = [
+    efsCopy
+    linuxMsm.qrtr
+    linuxMsm.rmtfs
+    linuxMsm.tqftpserv
+    dmail
+  ];
+
+  users.groups.dmail = { };
+
+  services.dbus.packages = [ dmail ];
+
+  environment.etc."dmail/device.toml" = {
+    source = "${source}/devices/pagani/boot/tail/dmail/device.toml";
+    mode = "0644";
+  };
+
+  systemd.services.rmtfs = {
+    description = "Qualcomm modem file system service (read-only EFS copy)";
+    unitConfig = {
+      ConditionPathExists = "/dev/qcom_rmtfs_mem1";
+      ConditionDirectoryNotEmpty = efsDirectory;
+    };
+    serviceConfig = {
+      Type = "exec";
+      ExecStart = "${linuxMsm.rmtfs}/bin/rmtfs -r -o ${efsDirectory}";
+      PrivateDevices = true;
+      DevicePolicy = "closed";
+      DeviceAllow = [ "/dev/qcom_rmtfs_mem1 rw" ];
+      BindPaths = [ "/dev/qcom_rmtfs_mem1" ];
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      NoNewPrivileges = true;
+      ProtectKernelTunables = true;
+      ProtectKernelModules = true;
+      PrivateTmp = true;
+    };
+  };
+
+  systemd.services.tqftpserv = {
+    description = "Qualcomm modem TFTP file server over QRTR";
+    serviceConfig = {
+      Type = "exec";
+      ExecStart = "${linuxMsm.tqftpserv}/bin/tqftpserv";
+      StateDirectory = "tqftpserv";
+      PrivateDevices = true;
+      DevicePolicy = "closed";
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      NoNewPrivileges = true;
+      ProtectKernelTunables = true;
+      PrivateTmp = true;
+    };
+  };
+
+  systemd.services.pagani-modem-start = {
+    description = "Start the pagani MPSS modem after rmtfs/tqftpserv";
+    path = [
+      pkgs.coreutils
+      pkgs.gawk
+      pkgs.systemd
+      linuxMsm.qrtr
+    ];
+    requires = [
+      "rmtfs.service"
+      "tqftpserv.service"
+    ];
+    after = [
+      "rmtfs.service"
+      "tqftpserv.service"
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${modemStart}";
+      TimeoutStartSec = 90;
+    };
+  };
+
+  systemd.services.dmail = {
+    description = "Phonewave dmail modem service (pagani)";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "pagani-modem-start.service" ];
+    requires = [ "pagani-modem-start.service" ];
+    after = [
+      "dbus.service"
+      "pagani-modem-start.service"
+    ];
+    conflicts = [ "ModemManager.service" ];
+    path = [ pkgs.curl ];
+    serviceConfig = {
+      Type = "exec";
+      ExecStart = "${dmail}/bin/dmail";
+      ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
+      Restart = "on-failure";
+      RestartSec = 2;
+      TimeoutStopSec = 15;
+      StateDirectory = "dmail";
+      StateDirectoryMode = "0700";
+      RuntimeDirectory = "dmail";
+      RuntimeDirectoryMode = "0755";
+      RuntimeDirectoryPreserve = "yes";
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      ProtectControlGroups = true;
+      CapabilityBoundingSet = "~CAP_SYS_MODULE";
+      SystemCallFilter = [ "~@module" ];
+      ProtectKernelLogs = true;
+      RestrictAddressFamilies = [
+        "AF_UNIX"
+        "AF_NETLINK"
+        "AF_QIPCRTR"
+        "AF_INET"
+        "AF_INET6"
+      ];
+      RestrictSUIDSGID = true;
+      LockPersonality = true;
+      UMask = "0077";
+    };
+  };
 }

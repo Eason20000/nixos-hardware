@@ -3,10 +3,6 @@
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
-    phonewave = {
-      url = "github:Eason20000/phonewave/6a954a6f4b9957da0b55b72e3c18138f66da263f";
-      flake = false;
-    };
   };
 
   outputs =
@@ -418,10 +414,7 @@
           omen-15-en1007sa = import ./omen/15-en1007sa;
           omen-15-en0002np = import ./omen/15-en0002np;
           onenetbook-4 = import ./onenetbook/4;
-          oneplus-pagani = {
-            imports = [ ./oneplus/pagani ];
-            hardware.pagani.phonewave.source = inputs.phonewave;
-          };
+          oneplus-pagani = import ./oneplus/pagani;
           olimex-teres_i = import ./olimex/teres_i;
           pcengines-apu = import ./pcengines/apu;
           pine64-pinebook-pro = import ./pine64/pinebook-pro;

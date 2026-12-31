@@ -131,41 +131,11 @@ let
     };
   };
 
-  qmi-tools = pkgs.stdenv.mkDerivation {
-    pname = "qmi-tools";
-    version = "unstable-20261229";
-
-    src = "${source}/services/modem/qmi-tools";
-    buildInputs = [ qrtr ];
-
-    buildPhase = ''
-      runHook preBuild
-      for tool in qmi-ids qmi-nas-reject qmi-online qmi-provision qmi-status qmi-verify-pin; do
-        $CC -O2 -Wall -I${qrtr}/include "$tool.c" -L${qrtr}/lib -lqrtr -o "$tool"
-      done
-      runHook postBuild
-    '';
-
-    installPhase = ''
-      runHook preInstall
-      for tool in qmi-ids qmi-nas-reject qmi-online qmi-provision qmi-status qmi-verify-pin; do
-        install -Dm755 "$tool" -t "$out/bin"
-      done
-      runHook postInstall
-    '';
-
-    meta = {
-      description = "Small QMI clients for Phonewave cellular bring-up";
-      license = lib.licenses.mit;
-      platforms = lib.platforms.linux;
-    };
-  };
 in
 {
   inherit
     qrtr
     rmtfs
     tqftpserv
-    qmi-tools
     ;
 }

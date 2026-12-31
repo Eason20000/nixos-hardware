@@ -26,22 +26,26 @@ Importing `nixosModules.oneplus-pagani` applies the profile; there is no
   (the archive stays outside git; add it to the Nix store before building),
   plus initrd firmware paths for built-in ADSP, WCN7860/ath12k, GPU and
   IPA drivers;
-- Phonewave integration from the pinned raw input in this flake:
-  - cellular packaging (`qrtr`, `rmtfs`, `tqftpserv`, `qmi-tools`), the
-    read-only `pagani-cellular-efs-copy` helper, and manually started
-    `rmtfs`, `tqftpserv` and `pagani-modem-start` services.  `rmtfs` only
-    reads the user-supplied EFS copy (`-r -o`), the start script refuses to
-    stop/unbind MPSS, and `ModemManager` stays disabled during bring-up;
-  - opt-in `hardware.pagani.phonewave.audio.enable` installing the draft
-    AudioReach topology, ALSA UCM2, WirePlumber rules and FastRPC ADSP audio
-    listener;
+- Phonewave cellular integration from the pinned source in
+  `phonewave/source.nix`:
+  - `dmail` modem service, `/etc/dmail/device.toml`, D-Bus policy and
+    `dmail` group;
+  - `qrtr`, `rmtfs`, `tqftpserv`, the read-only
+    `pagani-cellular-efs-copy` helper, and the `rmtfs`/`tqftpserv`/
+    `pagani-modem-start` → `dmail` service chain.  `rmtfs` only reads the
+    user-supplied EFS copy (`-r -o`), the start script refuses to stop/unbind
+    MPSS, and `ModemManager` is disabled and rejected by assertion;
 - a `gmobile` overlay providing the `oneplus,pagani` display-panel cutout
   and rounded-corner metadata so Phosh can keep its top bar clear of the
   centre camera punch-hole.
+
+Importing the profile enables the complete supported hardware set; there are
+no per-capability `hardware.pagani.*` or debug/probe options.  Audio and
+sensors drafts remain in the Phonewave device branch until verified.
 
 It intentionally does not provide a NixOS bootloader (including the
 systemd-boot/ESP wiring that consumes `hardware.deviceTree.name`), storage
 layout, LUKS/LVM configuration, hostname, secrets, console parameters, or
 userspace service policy; those belong in the consuming host configuration.
 The host only needs to add the private firmware archive to its Nix store and
-provide host persistence for `/var/lib/pagani-cellular`.
+provide host persistence for `/var/lib/pagani-cellular` and `/var/lib/dmail`.
