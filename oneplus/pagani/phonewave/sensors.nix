@@ -35,7 +35,7 @@ let
       pkgs.pkg-config
     ];
     buildInputs = [
-      pkgs.json-c
+      pkgs.json_c
     ];
 
     mesonFlags = [
