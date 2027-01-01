@@ -1,4 +1,4 @@
-{ pkgs }:
+{ pkgs, lib ? pkgs.lib }:
 
 let
   fetchPkgs = import pkgs.path {
@@ -8,6 +8,6 @@ let
 in
 fetchPkgs.fetchgit {
   url = "https://github.com/Eason20000/phonewave.git";
-  rev = "17f81bae94a58c3d91db86c42f5ea0a3bb41d2ed";
-  hash = "sha256-3k1vByw3Gr9xLKFsX04/sfQHlGVgGh5cJGiy34hmQ7Q=";
+  rev = "04405c63f5cd165c63f9b2817b6bcddbed14ef72";
+  hash = "sha256-FWVXSbAnwBVb8kWab8lapr0qsrGa2s6dWscneUxnDPo=";
 }
